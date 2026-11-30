@@ -1,0 +1,533 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Thêm nhân vật, nhạc & chỉnh chữ — Ariel không biết bơi</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; background:#12080c; color:#f1e4e8; font:15px/1.55 system-ui, "Be Vietnam Pro", sans-serif; }
+  main { max-width: 860px; margin: 0 auto; padding: 28px 18px 80px; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  p.sub { margin: 0 0 22px; color:#c9a9b3; }
+  section { background:#1d0f15; border:1px solid #4a2230; border-radius:14px; padding:16px 18px; margin-bottom:16px; }
+  h2 { font-size:16px; margin:0 0 8px; }
+  textarea, input[type=number] { box-sizing:border-box; background:#12080c; color:inherit; border:1px solid #4a2230; border-radius:10px; padding:10px 12px; font:inherit; }
+  textarea { width:100%; min-height:190px; resize:vertical; }
+  textarea.short { min-height:100px; }
+  input[type=number] { width:120px; }
+  label { display:inline-flex; flex-direction:column; gap:4px; margin-right:16px; }
+  button { background:#e0345f; color:#fff; border:0; border-radius:999px; padding:10px 22px; font:inherit; font-weight:600; cursor:pointer; }
+  button.ghost { background:transparent; border:1px solid #e0345f; color:#ffb3c4; }
+  button:disabled { opacity:.45; cursor:not-allowed; }
+  .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px; }
+  small, .hint { color:#c9a9b3; }
+  .ok { color:#8be0b0; } .warn { color:#ffd27a; } .err { color:#ff8a8a; }
+  ul { margin:6px 0 0; padding-left:20px; }
+  code { background:#12080c; padding:1px 6px; border-radius:6px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Thêm nhân vật, nhạc & chỉnh chữ</h1>
+  <p class="sub">Dán chữ vào, bấm nút, tải file mới về rồi chép đè vào dự án. Không cần mở code.</p>
+
+  <section>
+    <h2>Bước 1. Chọn file của dự án</h2>
+    <p class="hint" style="margin-top:0">Chọn <b>app.html</b> (chứa dữ liệu). Muốn chỉnh độ to chữ thì chọn thêm <b>index.html</b> (giữ phím Ctrl để chọn cả hai file cùng lúc).</p>
+    <input id="files" type="file" accept=".html" multiple />
+    <div id="fileInfo" class="hint" style="margin-top:8px"></div>
+  </section>
+
+  <section>
+    <h2>Bước 2. Dán nhân vật mới (có thể dán nhiều nhân vật)</h2>
+    <p class="hint" style="margin-top:0">Mỗi nhân vật: dòng đầu là <b>tên</b>, rồi các dòng <code>tag:</code>, <code>link:</code>, (tùy chọn <code>link2:</code>, <code>anh:</code>), sau đó là lore. Ngăn cách các nhân vật bằng một dòng <code>---</code>.</p>
+    <textarea id="chars" placeholder="Dekisugi Hidetoshi
+tag: BG, txvt, nyc, doraemon
+link: https://aistudio.google.com/...
+link2: https://web-chat-thu-2/...      (bỏ dòng này nếu chỉ có 1 link)
+anh: images/dekisugi.webp               (bỏ dòng này nếu chưa có ảnh)
+
+Đoạn lore thứ nhất...
+
+Đoạn lore thứ hai...
+---
+Nhân vật tiếp theo
+tag: ..."></textarea>
+  </section>
+
+  <section>
+    <h2>Bước 3. Thêm nhạc (mỗi dòng một bài)</h2>
+    <p class="hint" style="margin-top:0">Chỉ gõ <b>tên bài</b>, công cụ tự đặt tên file kế tiếp (bai-8.m4a, bai-9.m4a...). Hoặc gõ <code>Tên bài | ten-file.m4a</code> nếu bạn muốn tự đặt tên file. Muốn nhúng YouTube: <code>Tên bài | https://youtu.be/...</code> hoặc để link ở dòng ngay dưới tên bài (không cần file nhạc).</p>
+    <textarea id="songs" class="short" placeholder="Tên bài hát mới
+Một bài khác | mot-bai-khac.m4a"></textarea>
+  </section>
+
+  <section>
+    <h2>Bước 4. Độ to chữ (tùy chọn)</h2>
+    <p class="hint" style="margin-top:0">Màn hình rộng hơn <b>Rộng bắt đầu phóng</b> thì app được phóng to. Muốn chữ <b>to hơn</b>: giảm số rộng (ví dụ 1100) hoặc tăng <b>Phóng tối đa</b> (ví dụ 1.8). Điện thoại không bị ảnh hưởng. Giá trị được ghi vào cả app.html và index.html.</p>
+    <label>Rộng bắt đầu phóng (px)<input id="zBase" type="number" min="600" max="3000" step="10" disabled /></label>
+    <label>Phóng tối đa (x)<input id="zMax" type="number" min="1" max="3" step="0.1" disabled /></label>
+  </section>
+
+  <section>
+    <h2>Bước 5. Thanh chỉnh âm lượng nhạc (tùy chọn)</h2>
+    <p class="hint" style="margin-top:0">Thêm thanh kéo âm lượng cho nhạc nền (cả bài file lẫn bài YouTube) ở Trang 2 (góc dưới trái), danh sách nhạc và menu ☰ ở Trang 3. Mức âm lượng được nhớ cho lần sau. Tiếng biển và hiệu ứng không đổi.</p>
+    <label style="flex-direction:row;align-items:center;gap:8px"><input id="vol" type="checkbox" disabled /> Cài thanh âm lượng nhạc vào app.html</label>
+    <span id="volInfo" class="hint"></span>
+  </section>
+
+  <div class="row">
+    <button id="preview" disabled>Xem trước</button>
+    <button id="build" class="ghost" disabled>Tải file mới</button>
+  </div>
+  <div id="report" style="margin-top:18px"></div>
+</main>
+
+<script>
+/*CORE_START*/
+const Core = (() => {
+  const PALETTES = [
+    ["#1b2a3a", "#08121b", "rgba(255, 226, 170, 0.34)"],
+    ["#15263d", "#07101c", "rgba(173, 219, 245, 0.34)"],
+    ["#102424", "#040d0e", "rgba(134, 212, 198, 0.30)"],
+    ["#2a1a33", "#0d0713", "rgba(226, 180, 255, 0.32)"],
+    ["#33201a", "#120a07", "rgba(255, 196, 150, 0.32)"]
+  ];
+  const MOTIFS = ["eclipse", "moon-water", "crescent", "abyss-ring", "horizon"];
+  const SYNTH = ["deep-minor", "abyss-bell", "red-rain", "coral-chime"];
+
+  const strip = (s) => String(s).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D");
+  const slug = (s) => strip(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  const norm = (s) => strip(s).toLowerCase().replace(/\s+/g, " ").trim();
+  const safe = (s) => s.replace(/<\//g, "<\\/");           // tránh làm vỡ thẻ <script>
+  const firstUrl = (v) => { const m = String(v).match(/https?:\/\/[^\s)\]]+/); return m ? m[0] : ""; };
+  const ytId = (s) => { const m = String(s).match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:[^\s#]*&)?v=|embed\/|shorts\/|live\/))([\w-]{11})/); return m ? m[1] : ""; };
+
+  /* ---- Nhận diện file: app.html (có dữ liệu) hay index.html (lớp phóng to) ---- */
+  const isApp = (html) => html.includes("const GLOBAL_PLAYLIST = [") && html.includes("PHẦN B: BỘ LƯU TRỮ DỮ LIỆU");
+  const isWrapper = (html) => /var ZOOM = \{/.test(html) && !html.includes("GLOBAL_PLAYLIST");
+
+  /* ---- Độ phóng to: app.html dùng GAME_ZOOM, index.html dùng ZOOM ---- */
+  const NUM = "(\\d+(?:\\.\\d+)?)";
+  const zoomRe = (kind) => new RegExp((kind === "index" ? "var ZOOM" : "const GAME_ZOOM") + "\\s*=\\s*\\{\\s*baseWidth:\\s*" + NUM + "\\s*,\\s*max:\\s*" + NUM + "\\s*\\}");
+  function readZoom(html, kind) {
+    const m = html.match(zoomRe(kind));
+    return m ? { baseWidth: +m[1], max: +m[2] } : null;
+  }
+  function setZoom(html, kind, z) {
+    const text = (kind === "index" ? "var ZOOM" : "const GAME_ZOOM") + " = { baseWidth: " + z.baseWidth + ", max: " + z.max + " }";
+    if (!zoomRe(kind).test(html)) throw new Error("Không tìm thấy dòng cấu hình độ phóng to trong " + (kind === "index" ? "index.html" : "app.html"));
+    return html.replace(zoomRe(kind), () => text);
+  }
+
+  function readKnownTags(html) {
+    const a = html.indexOf("const TAG_GROUPS = [");
+    if (a < 0) return [];
+    const b = html.indexOf("\n    ];", a);
+    const seg = html.slice(a, b < 0 ? undefined : b);
+    const tags = [];
+    seg.replace(/tags:\s*\[([^\]]*)\]/g, (m, inner) => { inner.replace(/"([^"]+)"/g, (mm, t) => { tags.push(t); return mm; }); return m; });
+    return tags;
+  }
+
+  function readCharIds(html) {
+    const ids = new Set();
+    html.replace(/^\s{8}id:\s*"([^"]+)"/gm, (m, i) => { ids.add(i); return m; });
+    return ids;
+  }
+
+  function parseCharacters(text, known, existingIds) {
+    const items = [], warnings = [];
+    const used = new Set(existingIds);
+    const blocks = String(text).replace(/\r/g, "").split(/^\s*(?:-{3,}|={3,})\s*$/m).map((b) => b.trim()).filter(Boolean);
+    blocks.forEach((block) => {
+      let name = null, tagsRaw = "", link1 = "", link2 = "", img = "", inLore = false;
+      const lore = [];
+      for (const raw of block.split("\n")) {
+        const line = raw.trim();
+        if (name === null) { if (line) name = line.replace(/^[#*\s]+|[*\s]+$/g, ""); continue; }
+        if (!inLore) {
+          if (!line) continue;
+          const m = line.match(/^(tags?|link2|link1|link|anh|ảnh|img)\s*:\s*(.*)$/i);
+          if (m) {
+            const k = strip(m[1]).toLowerCase(), v = m[2];
+            if (k === "tag" || k === "tags") tagsRaw = v;
+            else if (k === "link2") link2 = firstUrl(v);
+            else if (k === "link" || k === "link1") link1 = firstUrl(v);
+            else img = v.trim();
+            continue;
+          }
+          inLore = true;
+        }
+        lore.push(raw.replace(/\s+$/, ""));
+      }
+      if (!name) return;
+      const w = [];
+      let id = slug(name) || "nhan-vat", base = id, n = 2;
+      while (used.has(id)) id = base + "-" + n++;
+      used.add(id);
+      const tags = tagsRaw.split(/[,;|]/).map((t) => t.trim()).filter(Boolean).map((t) => {
+        const hit = known.find((k) => norm(k) === norm(t));
+        if (!hit) w.push(`tag "${t}" chưa có trong Mục lục (vẫn hiện trên thẻ nhưng không lọc được)`);
+        return hit || t;
+      });
+      if (!tags.length) w.push("chưa có tag");
+      if (!link1) w.push("chưa có link, tạm dùng https://aistudio.google.com/");
+      const loreText = lore.join("\n").replace(/\n{3,}/g, "\n\n").trim();
+      if (!loreText) w.push("chưa có lore");
+      items.push({ id, name, tags, link1: link1 || "https://aistudio.google.com/", link2, img, lore: loreText, warnings: w });
+    });
+    return { items, warnings };
+  }
+
+  function charSource(it, idx, today) {
+    const pal = PALETTES[idx % PALETTES.length], motif = MOTIFS[idx % MOTIFS.length];
+    const depth = -(300 + Math.round(((idx * 737) % 2600) / 10) * 10);
+    const tier = depth > -700 ? "shallow" : depth < -2200 ? "abyss" : "twilight";
+    const J = (v) => safe(JSON.stringify(v));
+    return [
+      "      {",
+      `        id: ${J(it.id)},`,
+      `        name: ${J(it.name)},`,
+      `        img: ${J(it.img)},`,
+      `        date: ${J(today)},`,
+      `        depth: ${depth},`,
+      `        tier: ${J(tier)},`,
+      `        tags: ${J(it.tags).replace(/","/g, '", "')},`,
+      `        tokensNote: "",`,
+      `        chatUrl: ${J(it.link1)},`,
+      `        chatUrl2: ${J(it.link2)},`,
+      `        likes: 0,`,
+      `        chats: 0,`,
+      `        palette: ${J(pal).replace(/","/g, '", "')},`,
+      `        motif: ${J(motif)},`,
+      `        lore: ${J(it.lore)},`,
+      `        feedbacks: []`,
+      "      }"
+    ].join("\n");
+  }
+
+  function parseSongs(text, html) {
+    let n = 0;
+    html.replace(/music\/bai-(\d+)\.m4a/g, (m, d) => { n = Math.max(n, +d); return m; });
+    const usedIds = new Set();
+    html.replace(/\{\s*id:\s*"([^"]+)",\s*title:/g, (m, i) => { usedIds.add(i); return m; });
+    let count = (html.match(/synthMode:/g) || []).length;
+    const items = [];
+    const rawLines = String(text).replace(/\r/g, "").split("\n").map((l) => l.trim()).filter(Boolean);
+    const lines = [];
+    const plain = (x) => x !== undefined && !x.includes("|") && !ytId(x) && !/\.(m4a|mp3|ogg|wav|aac)$/i.test(x);
+    rawLines.forEach((l) => {
+      /* Dòng chỉ có link YouTube ngay sau một dòng tên bài -> ghép thành "Tên | link" */
+      if (!l.includes("|") && ytId(l) && plain(lines[lines.length - 1])) lines[lines.length - 1] += " | " + l;
+      else lines.push(l);
+    });
+    lines.forEach((line) => {
+      let title, file, yt = "";
+      if (line.includes("|")) {
+        const i = line.indexOf("|"); title = line.slice(0, i).trim(); file = line.slice(i + 1).trim();
+        yt = ytId(file);
+      } else if (ytId(line)) {
+        yt = ytId(line); title = "Bài YouTube " + yt; file = "";
+      } else if (/\.(m4a|mp3|ogg|wav|aac)$/i.test(line)) {
+        file = line; title = line.replace(/^.*[\\/]/, "").replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ");
+      } else { title = line; file = "bai-" + (++n) + ".m4a"; }
+      file = yt ? "" : "music/" + file.replace(/^.*[\\/]/, "");
+      let id = slug(title) || "bai-hat", base = id, k = 2;
+      while (usedIds.has(id)) id = base + "-" + k++;
+      usedIds.add(id);
+      items.push({ id, title, src: file, yt, synthMode: SYNTH[count++ % SYNTH.length] });
+    });
+    return items;
+  }
+
+  const songSource = (s) => safe(`      { id: ${JSON.stringify(s.id)}, title: ${JSON.stringify(s.title)}, src: ${JSON.stringify(s.src)}${s.yt ? ", yt: " + JSON.stringify(s.yt) : ""}, synthMode: ${JSON.stringify(s.synthMode)} }`);
+
+  function apply(html, charSources, songSources) {
+    let out = html;
+    if (charSources.length) {
+      const b = out.indexOf("PHẦN B: BỘ LƯU TRỮ DỮ LIỆU");
+      if (b < 0) throw new Error("Không tìm thấy cuối mảng CHARACTERS (file app.html lạ?)");
+      const closing = "\n      }\n    ];";
+      const k = out.slice(0, b).lastIndexOf(closing);
+      if (k < 0) throw new Error("Không tìm thấy chỗ chèn nhân vật");
+      out = out.slice(0, k) + "\n      },\n" + charSources.join(",\n") + "\n    ];" + out.slice(k + closing.length);
+    }
+    if (songSources.length) {
+      const a = out.indexOf("const GLOBAL_PLAYLIST = [");
+      if (a < 0) throw new Error("Không tìm thấy GLOBAL_PLAYLIST");
+      const e = out.indexOf("\n    ];", a);
+      if (e < 0) throw new Error("Không tìm thấy cuối GLOBAL_PLAYLIST");
+      out = out.slice(0, e).replace(/\s+$/, "") + ",\n" + songSources.join(",\n") + out.slice(e);
+    }
+    return out;
+  }
+
+  const YT_CODE = String.raw`      /* ===== YouTube nhúng (do công cụ thêm nhạc cài) ===== */
+      let ytPlayer = null, ytApiState = 0, ytVol = 0.6;
+      function ytHolder() {
+        let h = document.getElementById("yt-holder");
+        if (!h) {
+          h = document.createElement("div");
+          h.id = "yt-holder";
+          h.style.cssText = "position:fixed;left:16px;bottom:64px;width:200px;height:113px;z-index:190;border-radius:10px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none";
+          const inner = document.createElement("div");
+          inner.id = "yt-inner";
+          h.appendChild(inner);
+          document.body.appendChild(h);
+        }
+        return h;
+      }
+      function ytLoadApi(cb) {
+        if (window.YT && window.YT.Player) { cb(false); return; }
+        (window.__ytQ = window.__ytQ || []).push(cb);
+        if (ytApiState === 0) {
+          ytApiState = 1;
+          window.onYouTubeIframeAPIReady = () => { (window.__ytQ || []).splice(0).forEach((f) => f(false)); };
+          const sc = document.createElement("script");
+          sc.src = "https://www.youtube.com/iframe_api";
+          sc.onerror = () => { ytApiState = 0; (window.__ytQ || []).splice(0).forEach((f) => f(true)); };
+          document.head.appendChild(sc);
+        }
+      }
+      function ytOnState(e) {
+        if (e.data === 0 && bgmPlaying) playBgm(currentIdx + 1, { fadeInMs: 600, forceRestart: true });
+      }
+      function ytOnError() {
+        if (!bgmPlaying) return;
+        ytPause();
+        startBgmSynthFallback((GLOBAL_PLAYLIST[currentIdx] || {}).synthMode, 450);
+      }
+      function ytPause() {
+        try { if (ytPlayer && ytPlayer.pauseVideo) ytPlayer.pauseVideo(); } catch (_) {}
+        const h = document.getElementById("yt-holder");
+        if (h) h.style.display = "none";
+      }
+      function ytSetVolume(v) {
+        ytVol = v;
+        try { if (ytPlayer && ytPlayer.setVolume) ytPlayer.setVolume(Math.round(v * 100)); } catch (_) {}
+      }
+      function playYoutube(track, seq, targetVol) {
+        ytVol = targetVol;
+        ytLoadApi((failed) => {
+          if (seq !== bgmSessionSeq || !bgmPlaying) return;
+          if (failed) { startBgmSynthFallback(track.synthMode, 450); return; }
+          ytHolder().style.display = "block";
+          if (ytPlayer && ytPlayer.loadVideoById) {
+            ytPlayer.loadVideoById(track.yt);
+            ytPlayer.setVolume(Math.round(ytVol * 100));
+          } else {
+            ytPlayer = new window.YT.Player("yt-inner", {
+              width: 200, height: 113, videoId: track.yt,
+              playerVars: { autoplay: 1, playsinline: 1, rel: 0 },
+              events: {
+                onReady: (e) => { e.target.setVolume(Math.round(ytVol * 100)); e.target.playVideo(); },
+                onStateChange: ytOnState,
+                onError: ytOnError
+              }
+            });
+          }
+        });
+      }
+`;
+  function installYt(html) {
+    if (html.includes("function playYoutube")) return html;
+    const edits = [
+      ["      function stopBgmSources() {\n", "      function stopBgmSources() {\n        ytPause();\n"],
+      ['        const trackSrc = track.src || track.url || "";\n', '        const trackSrc = track.src || track.url || "";\n        if (track.yt) { playYoutube(track, seq, targetVol); return; }\n'],
+      ["        if (audioCtx && bgmGain) rampGainNode(bgmGain, targetVol, 0.38);\n", "        if (audioCtx && bgmGain) rampGainNode(bgmGain, targetVol, 0.38);\n        ytSetVolume(targetVol);\n"],
+      ["      function pauseBgm(manual = true) {\n", YT_CODE + "\n      function pauseBgm(manual = true) {\n"]
+    ];
+    let out = html;
+    for (const [a, b] of edits) {
+      const i = out.indexOf(a);
+      if (i < 0) throw new Error("Không cài được hỗ trợ YouTube: app.html khác bản mong đợi (thiếu: " + a.trim().slice(0, 40) + ")");
+      out = out.slice(0, i) + b + out.slice(i + a.length);
+    }
+    return out;
+  }
+
+  const VOL_CODE = String.raw`      /* ===== Thanh chỉnh âm lượng nhạc (do công cụ cài) ===== */
+      function setBgmVolume(v) {
+        v = Math.max(0, Math.min(1, Number(v) || 0));
+        BGM_TARGET_VOL = v;
+        BGM_DUCK_VOL = v * 0.28;
+        try { localStorage.setItem(LS_VOL_KEY, String(v)); } catch (_) {}
+        const t = bgmDucked ? BGM_DUCK_VOL : BGM_TARGET_VOL;
+        if (audioCtx && bgmGain && bgmPlaying) rampGainNode(bgmGain, Math.max(0.0001, t), 0.08);
+        if (bgmHtmlAudio) {
+          if (bgmVolRaf) { cancelAnimationFrame(bgmVolRaf); bgmVolRaf = null; }
+          bgmHtmlAudio.volume = Math.max(0, Math.min(1, t));
+        }
+        if (typeof ytSetVolume === "function") ytSetVolume(t);
+        syncVolUI();
+      }
+      function syncVolUI() {
+        const pct = Math.round(BGM_TARGET_VOL * 100);
+        document.querySelectorAll(".bgm-vol input").forEach((el) => { el.value = pct; });
+        document.querySelectorAll(".bgm-vol-num").forEach((el) => { el.textContent = pct + "%"; });
+      }
+      let volUiReady = false;
+      function initVolUI() {
+        if (volUiReady) return;
+        volUiReady = true;
+        const st = document.createElement("style");
+        st.textContent = ".bgm-vol{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--text-soft,#ffe6ec)}.bgm-vol input{flex:1;min-width:0;accent-color:var(--accent,#ff6b8f);height:18px;cursor:pointer}.bgm-vol-num{min-width:34px;text-align:right;font-variant-numeric:tabular-nums}.vol-box{position:fixed;left:max(16px,env(safe-area-inset-left));bottom:calc(max(18px,env(safe-area-inset-bottom)) + 44px);z-index:200;width:158px;padding:7px 12px;border-radius:999px;background:var(--glass-strong);border:1px solid var(--glass-border);opacity:0;visibility:hidden;transition:opacity .3s}body.on-page-2 .vol-box{opacity:1;visibility:visible}";
+        document.head.appendChild(st);
+        const mk = (label) => {
+          const d = document.createElement("div");
+          d.className = "bgm-vol";
+          d.innerHTML = (label ? "<span>Âm lượng</span>" : "<span aria-hidden=\"true\">♪</span>") + "<input type=\"range\" min=\"0\" max=\"100\" step=\"1\" aria-label=\"Âm lượng nhạc\"><span class=\"bgm-vol-num\"></span>";
+          d.querySelector("input").addEventListener("input", (e) => setBgmVolume(Number(e.target.value) / 100));
+          return d;
+        };
+        const items = document.getElementById("playlist-items");
+        if (items && items.parentNode) { const r = mk(true); r.style.margin = "0 0 8px"; items.parentNode.insertBefore(r, items); }
+        const bgmSw = document.getElementById("toggle-bgm-btn");
+        if (bgmSw) { const r = mk(true); r.style.padding = "2px 4px"; bgmSw.after(r); }
+        const box = document.createElement("div");
+        box.className = "vol-box";
+        box.appendChild(mk(false));
+        document.body.appendChild(box);
+        syncVolUI();
+      }
+`;
+  const hasVol = (html) => html.includes("function setBgmVolume");
+  function installVol(html) {
+    if (hasVol(html)) return html;
+    const edits = [
+      ["      const BGM_TARGET_VOL = 0.6;\n      const BGM_DUCK_VOL = 0.17;\n",
+       "      const LS_VOL_KEY = \"ariel_bgm_vol_v1\";\n      let BGM_TARGET_VOL = (() => { try { const v = parseFloat(localStorage.getItem(LS_VOL_KEY)); return v >= 0 && v <= 1 ? v : 0.6; } catch (_) { return 0.6; } })();\n      let BGM_DUCK_VOL = BGM_TARGET_VOL * 0.28;\n"],
+      ["      function pauseBgm(manual = true) {\n", VOL_CODE + "\n      function pauseBgm(manual = true) {\n"],
+      ["      function syncUI() {\n", "      function syncUI() {\n        initVolUI();\n"],
+      ['if (e.target.closest("button") || e.target.closest(".corner-pearls") || e.target.closest("#audio-btn")) return;',
+       'if (e.target.closest("button") || e.target.closest(".corner-pearls") || e.target.closest("#audio-btn") || e.target.closest(".vol-box")) return;']
+    ];
+    let out = html;
+    for (const [a, b] of edits) {
+      const i = out.indexOf(a);
+      if (i < 0) throw new Error("Không cài được thanh âm lượng: app.html khác bản mong đợi (thiếu: " + a.trim().slice(0, 40) + ")");
+      out = out.slice(0, i) + b + out.slice(i + a.length);
+    }
+    return out;
+  }
+
+  return { installVol, hasVol, installYt, ytId, isApp, isWrapper, readZoom, setZoom, readKnownTags, readCharIds, parseCharacters, charSource, parseSongs, songSource, apply };
+})();
+if (typeof module !== "undefined") module.exports = Core;
+/*CORE_END*/
+
+/* ---------------- Giao diện ---------------- */
+(function () {
+  if (typeof document === "undefined") return;
+  const $ = (id) => document.getElementById(id);
+  let appHtml = "", indexHtml = "", curZoom = null;
+  const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" }[c]));
+
+  $("files").addEventListener("change", async (e) => {
+    appHtml = ""; indexHtml = ""; curZoom = null;
+    const msgs = [];
+    for (const f of e.target.files) {
+      const t = await f.text();
+      if (Core.isApp(t)) {
+        appHtml = t;
+        msgs.push(`<span class="ok">Đã đọc ${esc(f.name)} (dữ liệu): ${Core.readCharIds(t).size} nhân vật, ${Core.readKnownTags(t).length} tag.</span>`);
+      } else if (Core.isWrapper(t)) {
+        indexHtml = t;
+        msgs.push(`<span class="ok">Đã đọc ${esc(f.name)} (lớp phóng to chữ).</span>`);
+      } else {
+        msgs.push(`<span class="err">${esc(f.name)}: không nhận ra file. Hãy chọn app.html hoặc index.html của dự án.</span>`);
+      }
+    }
+    if (!appHtml && indexHtml) msgs.push(`<span class="warn">Chưa có app.html. index.html giờ chỉ chứa phần phóng to, dữ liệu nhân vật và nhạc nằm trong app.html.</span>`);
+    $("fileInfo").innerHTML = msgs.join("<br>");
+
+    curZoom = (appHtml && Core.readZoom(appHtml, "app")) || (indexHtml && Core.readZoom(indexHtml, "index")) || null;
+    const zOk = Boolean(curZoom);
+    $("zBase").disabled = !zOk; $("zMax").disabled = !zOk;
+    if (zOk) { $("zBase").value = curZoom.baseWidth; $("zMax").value = curZoom.max; }
+    $("preview").disabled = !appHtml; $("build").disabled = !appHtml;
+    const hv = Boolean(appHtml) && Core.hasVol(appHtml);
+    $("vol").disabled = !appHtml || hv; $("vol").checked = Boolean(appHtml) && !hv;
+    $("volInfo").textContent = hv ? "Đã cài sẵn trong app.html." : "";
+  });
+
+  function wantedZoom() {
+    if (!curZoom) return null;
+    const baseWidth = Number($("zBase").value), max = Number($("zMax").value);
+    if (!(baseWidth >= 600 && baseWidth <= 3000 && max >= 1 && max <= 3)) throw new Error("Độ to chữ không hợp lệ: rộng 600–3000, phóng tối đa 1–3.");
+    return (baseWidth !== curZoom.baseWidth || max !== curZoom.max) ? { baseWidth, max } : null;
+  }
+
+  function run() {
+    const known = Core.readKnownTags(appHtml), ids = Core.readCharIds(appHtml);
+    const parsed = Core.parseCharacters($("chars").value, known, ids);
+    const songs = Core.parseSongs($("songs").value, appHtml);
+    const today = new Date().toISOString().slice(0, 10);
+    const charSrc = parsed.items.map((it, i) => Core.charSource(it, ids.size + i, today));
+    const songSrc = songs.map(Core.songSource);
+    return { parsed, songs, charSrc, songSrc, zoom: wantedZoom(), vol: $("vol").checked && !Core.hasVol(appHtml) };
+  }
+
+  function download(name, text) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([text], { type: "text/html;charset=utf-8" }));
+    a.download = name;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+
+  $("preview").addEventListener("click", () => {
+    try {
+      const { parsed, songs, zoom, vol } = run();
+      let h = "";
+      if (!parsed.items.length && !songs.length && !zoom && !vol) h = `<p class="warn">Chưa có gì để thay đổi. Hãy dán nhân vật, gõ tên bài hoặc đổi độ to chữ.</p>`;
+      if (parsed.items.length) {
+        h += `<section><h2>Nhân vật sẽ thêm (${parsed.items.length})</h2><ul>` + parsed.items.map((it) =>
+          `<li><b>${esc(it.name)}</b> <small>(id: ${esc(it.id)})</small><br><small>tag: ${esc(it.tags.join(", ") || "—")} · ${it.lore.length} ký tự lore · ${it.link2 ? "2 link" : "1 link"}</small>` +
+          it.warnings.map((w) => `<br><span class="warn">⚠ ${esc(w)}</span>`).join("") + `</li>`).join("") + `</ul></section>`;
+      }
+      if (songs.length) {
+        h += `<section><h2>Nhạc sẽ thêm (${songs.length})</h2><ul>` + songs.map((s) =>
+          `<li><b>${esc(s.title)}</b> → ${s.yt ? "nhúng YouTube (" + esc(s.yt) + "), không cần file" : "bỏ file vào <code>public/" + esc(s.src) + "</code>"}</li>`).join("") + `</ul></section>`;
+      }
+      if (zoom) {
+        h += `<section><h2>Độ to chữ</h2><p>Từ ${curZoom.baseWidth}px / ${curZoom.max}x sang <b>${zoom.baseWidth}px / ${zoom.max}x</b>. Sẽ ghi vào app.html` +
+          (indexHtml ? ` và index.html.` : `. <span class="warn">Bạn chưa chọn index.html nên file đó sẽ chưa đổi, hãy chọn thêm ở Bước 1.</span>`) + `</p></section>`;
+      }
+      if (vol) h += `<section><h2>Âm lượng nhạc</h2><p>Sẽ cài thanh chỉnh âm lượng vào app.html.</p></section>`;
+      $("report").innerHTML = h;
+    } catch (err) {
+      $("report").innerHTML = `<p class="err">Lỗi: ${esc(err.message)}</p>`;
+    }
+  });
+
+  $("build").addEventListener("click", () => {
+    try {
+      const { parsed, songs, charSrc, songSrc, zoom, vol } = run();
+      if (!parsed.items.length && !songs.length && !zoom && !vol) { $("report").innerHTML = `<p class="warn">Chưa có gì để thay đổi.</p>`; return; }
+
+      let outApp = Core.apply(appHtml, charSrc, songSrc);
+      if (songs.some((s) => s.yt)) outApp = Core.installYt(outApp);
+      if (vol) outApp = Core.installVol(outApp);
+      if (zoom) outApp = Core.setZoom(outApp, "app", zoom);
+      let outIndex = "";
+      if (zoom && indexHtml) outIndex = Core.setZoom(indexHtml, "index", zoom);
+
+      download("app.html", outApp);
+      if (outIndex) setTimeout(() => download("index.html", outIndex), 400);
+
+      let msg = `Đã tạo app.html mới (thêm ${parsed.items.length} nhân vật, ${songs.length} bài)` + (outIndex ? ` và index.html mới (độ to chữ ${zoom.baseWidth}px / ${zoom.max}x)` : "") + `. Chép đè vào thư mục dự án. `;
+      if (songs.some((s) => !s.yt)) msg += `Nhớ bỏ file nhạc vào <code>public/music/</code> đúng tên đã hiện ở "Xem trước". `;
+      if (songs.some((s) => s.yt)) msg += `Bài YouTube không cần file, app sẽ hiện khung phát nhỏ ở góc dưới bên trái. `;
+      if (zoom && !indexHtml) msg += `<span class="warn">Mới đổi app.html. Chọn thêm index.html rồi tải lại để đổi cả hai.</span>`;
+      if (vol) msg += "Đã cài thanh âm lượng nhạc. ";
+      $("report").innerHTML = `<p class="ok">${msg}</p>`;
+    } catch (err) {
+      $("report").innerHTML = `<p class="err">Lỗi: ${esc(err.message)}</p>`;
+    }
+  });
+})();
+</script>
+</body>
+</html>

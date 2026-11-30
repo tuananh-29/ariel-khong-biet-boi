@@ -1,0 +1,13 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /characters/{charId} {
+      allow read, write: if true;          // lưu số tim và lượt chat
+      match /feedbacks/{fid} {
+        allow read: if true;
+        allow create: if request.resource.data.text is string
+                      && request.resource.data.text.size() <= 300;
+      }
+    }
+  }
+}

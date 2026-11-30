@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ariel Không Biết Bơi</title>
+  <meta name="description" content="Trang trưng bày nhân vật tương tác theo chủ đề đại dương vực sâu." />
+  <meta property="og:title" content="Ariel Không Biết Bơi" />
+  <meta property="og:type" content="website" />
+  <style>
+    html, body { margin: 0; height: 100%; background: #0b0307; overflow: hidden; }
+    /* Khung chứa app: rộng/cao = màn hình ÷ zoom, rồi phóng to lại bằng đúng hệ số zoom
+       => app thấy màn hình nhỏ hơn (như bấm Ctrl +), mọi thứ to lên, bố cục không vỡ. */
+    #app {
+      position: fixed; left: 0; top: 0; border: 0;
+      width: calc(100vw / var(--z, 1));
+      height: calc(100vh / var(--z, 1));
+      transform: scale(var(--z, 1));
+      transform-origin: 0 0;
+    }
+    @supports (height: 100dvh) { #app { height: calc(100dvh / var(--z, 1)); } }
+  </style>
+</head>
+<body>
+  <noscript><a href="app.html">Mở Ariel Không Biết Bơi</a></noscript>
+  <script>
+    /* ================= CHỈNH ĐỘ PHÓNG TO TẠI ĐÂY =================
+       baseWidth: màn rộng hơn số này thì bắt đầu phóng to (nhỏ hơn = to hơn)
+       max:       phóng to tối đa (1 = tắt phóng to)                        */
+    var ZOOM = { baseWidth: 1280, max: 1.6 };
+    /* ============================================================= */
+
+    var z = Math.min(ZOOM.max, Math.max(1, window.innerWidth / ZOOM.baseWidth));
+    var tail = location.search + location.hash;
+
+    if (z < 1.05) {
+      /* Điện thoại / màn nhỏ: không cần phóng to, vào thẳng app */
+      location.replace("app.html" + tail);
+    } else {
+      var f = document.createElement("iframe");
+      f.id = "app";
+      f.title = "Ariel Không Biết Bơi";
+      f.allow = "autoplay; fullscreen";
+      f.src = "app.html" + tail;
+      document.body.appendChild(f);
+      function setZoom() {
+        var v = Math.min(ZOOM.max, Math.max(1, window.innerWidth / ZOOM.baseWidth));
+        document.documentElement.style.setProperty("--z", v);
+      }
+      setZoom();
+      window.addEventListener("resize", setZoom);
+      f.addEventListener("load", function () { try { f.contentWindow.focus(); } catch (e) {} });
+    }
+  </script>
+</body>
+</html>
