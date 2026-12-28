@@ -7271,8 +7271,10 @@ const CHARACTERS = [
         tier: "twilight",
         tags: ["BG", "GL", "redflag", "Toxic", "nsfw", "drama", "singer", "showbiz(?)", "Old Money", "đại học (?)"],
         tokensNote: "",
-        chatUrl: "GL: https://aistudio.google.com/prompts/1VE4rgpjjRxV5j6Xnqfyzi2xkmR65TFDd",
-        chatUrl2: "BG: https://aistudio.google.com/prompts/1y7_gM59KvBaxiStLQvj989P_rTqqndzk",
+        chatLabel: "GL",
+        chatUrl: "https://aistudio.google.com/prompts/1VE4rgpjjRxV5j6Xnqfyzi2xkmR65TFDd",
+        chatLabel2: "BG",
+        chatUrl2: "https://aistudio.google.com/prompts/1y7_gM59KvBaxiStLQvj989P_rTqqndzk",
         likes: 0,
         chats: 0,
         palette: ["#15263d", "#07101c", "rgba(173, 219, 245, 0.34)"],
@@ -9115,11 +9117,13 @@ const CHARACTERS = [
       const chatBtn = document.getElementById("d-chat-btn");
       chatBtn.href = char.chatUrl || char.chatUrl2 || "#";
       closeChatChoice();
-      [["chat-opt-1", char.chatUrl, 0], ["chat-opt-2", char.chatUrl2, 1]].forEach(([id, url, i]) => {
+      [["chat-opt-1", char.chatUrl, char.chatLabel, 0], ["chat-opt-2", char.chatUrl2, char.chatLabel2, 1]].forEach(([id, url, label, i]) => {
         const a = document.getElementById(id);
         a.href = url || "#";
-        a.querySelector(".chat-opt-name").textContent = "Chat bằng " + CHAT_PLATFORMS[i].name;
-        a.querySelector(".chat-opt-sub").textContent = CHAT_PLATFORMS[i].sub;
+        a.querySelector(".chat-opt-name").textContent = label ? "Chat bản " + label : "Chat bằng " + CHAT_PLATFORMS[i].name;
+        a.querySelector(".chat-opt-sub").textContent = (url || "").includes("aistudio.google.com")
+          ? "Mở trên Google AI Studio"
+          : CHAT_PLATFORMS[i].sub;
       });
       document.getElementById("d-chat-label").textContent = `Trò chuyện cùng ${char.name}`;
 
